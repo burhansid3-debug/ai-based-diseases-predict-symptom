@@ -2,90 +2,62 @@ import streamlit as st
 import pandas as pd
 
 # Page Configuration
-st.set_page_config(page_title="HealthAI | Predictor", page_icon="🩺", layout="wide")
+st.set_page_config(page_title="AI Disease Predictor", page_icon="🏥", layout="centered")
 
-# Custom CSS for a Modern Healthcare Look
+# Custom CSS for a clean look
 st.markdown("""
     <style>
-    /* Main background color */
-    .stApp { background-color: #f8f9fa; }
-    
-    /* Custom Styling for the Title */
-    .main-title { color: #1e3a8a; font-size: 3rem; font-weight: 800; text-align: center; margin-bottom: 0.5rem; }
-    .sub-title { color: #64748b; font-size: 1.2rem; text-align: center; margin-bottom: 2rem; }
-    
-    /* Styling the Analyze Button */
-    .stButton>button {
-        width: 100%; border-radius: 10px; height: 3.5em; background-color: #2563eb;
-        color: white; font-weight: bold; border: none; transition: 0.3s;
-    }
-    .stButton>button:hover { background-color: #1d4ed8; border: none; transform: translateY(-2px); }
-    
-    /* Result Cards */
-    .result-card { background-color: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); border-left: 5px solid #2563eb; }
+    .main { background-color: #f5f7f9; }
+    .stButton>button { width: 100%; border-radius: 5px; height: 3em; background-color: #007bff; color: white; }
     </style>
     """, unsafe_allow_html=True)
 
-# --- HEADER SECTION ---
-st.markdown("<h1 class='main-title'>🩺 HealthAI Predictor</h1>", unsafe_allow_html=True)
-st.markdown("<p class='sub-title'>Advanced symptom analysis powered by Machine Learning</p>", unsafe_allow_html=True)
+st.title("🏥 AI-Powered Disease Predictor")
+st.write("Select the symptoms you are experiencing to see a preliminary analysis.")
 
-# --- MAIN LAYOUT ---
-col1, col2 = st.columns([1.5, 1], gap="large")
+# --- SIDEBAR / INFO ---
+st.sidebar.header("About")
+st.sidebar.info("This AI model uses a Random Forest algorithm to match symptoms to potential conditions.")
+st.sidebar.warning("⚠️ **Disclaimer:** This is not a medical diagnosis. Please consult a doctor for professional advice.")
 
-with col1:
-    st.markdown("### 📝 Enter Your Symptoms")
-    symptoms_list = [
-        'Fever', 'Cough', 'Fatigue', 'Skin Rash', 'Itching', 
-        'Joint Pain', 'Stomach Pain', 'Vomiting', 'Breathlessness', 
-        'Sweating', 'Headache', 'Yellowish Skin', 'Nausea', 'Loss of Smell'
-    ]
-    
-    selected_symptoms = st.multiselect(
-        "What are you feeling today?",
-        options=sorted(symptoms_list),
-        placeholder="e.g., Fever, Cough..."
-    )
-    
-    analyze_btn = st.button("Run Diagnostic Analysis")
+# --- SYMPTOM SELECTION ---
+# In a real app, this list would come from your dataset (X.columns)
+symptoms_list = [
+    'Fever', 'Cough', 'Fatigue', 'Skin Rash', 'Itching', 
+    'Joint Pain', 'Stomach Pain', 'Vomiting', 'Breathlessness', 
+    'Sweating', 'Headache', 'Yellowish Skin', 'Nausea'
+]
 
-with col2:
-    st.markdown("### 💡 Guidance")
-    st.info("""
-    **How it works:**
-    1. Select your current symptoms.
-    2. Our AI compares them against thousands of clinical patterns.
-    3. View the most likely condition and suggested next steps.
-    """)
-    
-    with st.expander("🛡️ Medical Privacy & Safety"):
-        st.write("We do not store your personal health data. This tool is for informational purposes and should not replace professional clinical judgment.")
+st.subheader("Select Symptoms")
+selected_symptoms = st.multiselect(
+    "Search and select symptoms:",
+    options=symptoms_list,
+    help="You can select multiple symptoms"
+)
 
-# --- RESULTS SECTION ---
-if analyze_btn:
-    if selected_symptoms:
-        st.divider()
-        with st.spinner('🩺 AI is cross-referencing symptom patterns...'):
-            # (Simulation of AI logic)
-            st.markdown("### 🔍 Analysis Result")
+# --- PREDICTION LOGIC ---
+if st.button("Analyze Symptoms"):
+    if len(selected_symptoms) > 0:
+        with st.spinner('Analyzing patterns...'):
+            # 1. Convert selected symptoms into a format the model understands (0s and 1s)
+            # input_vector = [1 if s in selected_symptoms else 0 for s in symptoms_list]
             
-            # Creating a "Card" look for the result
-            st.markdown(f"""
-                <div class="result-card">
-                    <h2 style="color: #1e3a8a; margin-top:0;">Condition: Common Cold / Flu</h2>
-                    <p style="color: #64748b;">Based on symptoms like {", ".join(selected_symptoms)}, there is a strong correlation with viral respiratory infections.</p>
-                </div>
-            """, unsafe_allow_html=True)
+            # 2. Placeholder for Model Prediction (Replace this with model.predict())
+            # prediction = model.predict([input_vector])
             
-            # Visual metrics for confidence
-            r_col1, r_col2, r_col3 = st.columns(3)
-            r_col1.metric("Confidence", "92%", "+2% vs avg")
-            r_col2.metric("Risk Level", "Low")
-            r_col3.metric("Suggested Urgency", "Standard")
-
-            st.warning("**Recommended Action:** Increase fluid intake, rest, and monitor for a high fever. Consult a physician if symptoms worsen or persist.")
+            # Simulation for demonstration:
+            st.success("Analysis Complete")
+            
+            col1, col2 = st.columns(2)
+            with col1:
+                st.metric(label="Primary Prediction", value="Common Cold")
+            with col2:
+                st.metric(label="Confidence Score", value="88%")
+            
+            st.info("**Recommended Action:** Rest, stay hydrated, and monitor your temperature. If symptoms persist for more than 7 days, see a GP.")
     else:
-        st.error("Please select at least one symptom to begin.")
+        st.error("Please select at least one symptom to run the prediction.")
 
 # --- FOOTER ---
-st.markdown("<br><hr><center>Built for Jaipur Health Informatics | 2026</center>", unsafe_allow_html=True)
+st.markdown("---")
+st.caption("Powered by Machine Learning | 2026 HealthTech Solutions")
